@@ -1,5 +1,5 @@
-from storage import load_data, save_data
 
+from storage import load_data, save_data
 
 class Transaction:
     def __init__(self, transaction_id, buyer_id, seller_id, property_id, transaction_type, amount):
@@ -20,71 +20,91 @@ class Transaction:
             "amount": self.amount
         }
 
-
 class TransactionManagement:
     def link_records(self):
         data = load_data()
-        transaction_id = input("Enter Transaction ID: ").strip()
-        if not transaction_id or any(t["transaction_id"] == transaction_id for t in data["transactions"]):
-            print("Invalid or already used Transaction ID.")
+        transaction_id = input("Enter Transaction ID: ")
+
+        for t in data["transactions"]:
+            if t["transaction_id"] == transaction_id:
+                print("Transaction ID already exists!")
+                return
+
+        buyer_id = input("Enter Buyer ID: ")
+        seller_id = input("Enter Seller ID: ")
+        property_id = input("Enter Property ID: ")
+
+        buyer = None
+        seller = None
+        property_record = None
+
+        for b in data["buyers"]:
+            if b["buyer_id"] == buyer_id:
+                buyer = b
+
+        for s in data["sellers"]:
+            if s["seller_id"] == seller_id:
+                seller = s
+
+        for p in data["properties"]:
+            if p["property_id"] == property_id:
+                property_record = p
+
+        if buyer is None or seller is None or property_record is None:
+            print("Record not found!")
             return
 
-        buyer_id = input("Enter Buyer ID: ").strip()
-        seller_id = input("Enter Seller ID: ").strip()
-        property_id = input("Enter Property ID: ").strip()
-
-        buyer = next((b for b in data["buyers"] if b["buyer_id"] == buyer_id), None)
-        seller = next((s for s in data["sellers"] if s["seller_id"] == seller_id), None)
-        property_record = next((p for p in data["properties"] if p["property_id"] == property_id), None)
-
-        if not buyer or not seller or not property_record:
-            print("Buyer, Seller or Property record not found. Please check the IDs.")
-            return
         if property_record["status"] != "Available":
-            print("This property is not available.")
+            print("Property is not available!")
             return
 
-        transaction_type = input("Enter Transaction Type (Sale/Rental): ").strip().title()
-        if transaction_type not in ["Sale", "Rental"]:
-            print("Transaction type must be Sale or Rental.")
+        transaction_type = input("Enter Type (Sale/Rental): ").title()
+
+        if transaction_type != "Sale" and transaction_type != "Rental":
+            print("Invalid Transaction Type!")
             return
+
         try:
-            amount = float(input("Enter Sale/Rental Amount: ").replace(",", ""))
+            amount = float(input("Enter Amount: "))
             if amount <= 0:
-                raise ValueError
+                print("Amount must be greater than zero!")
+                return
         except ValueError:
-            print("Please enter a valid amount.")
+            print("Invalid Amount!")
             return
 
         transaction = Transaction(transaction_id, buyer_id, seller_id, property_id, transaction_type, amount)
         data["transactions"].append(transaction.to_dict())
-        property_record["status"] = "Sold" if transaction_type == "Sale" else "Rented"
+
+        if transaction_type == "Sale":
+            property_record["status"] = "Sold"
+        else:
+            property_record["status"] = "Rented"
+
         save_data(data)
-        print("Buyer, Seller and Property Linked Successfully!")
-        print("Transaction Type:", transaction_type)
+        print("Transaction Linked Successfully!")
 
     def view_transactions(self):
         data = load_data()
-        if not data["transactions"]:
-            print("No Transactions Found.")
-            return
-        for transaction in data["transactions"]:
-            buyer = next((b for b in data["buyers"] if b["buyer_id"] == transaction["buyer_id"]), {})
-            seller = next((s for s in data["sellers"] if s["seller_id"] == transaction["seller_id"]), {})
-            property_record = next((p for p in data["properties"] if p["property_id"] == transaction["property_id"]), {})
-            print("\nTransaction ID:", transaction["transaction_id"])
-            print("Type:", transaction["transaction_type"])
-            print("Buyer:", buyer.get("name", "Not Found"), "| ID:", transaction["buyer_id"])
-            print("Seller:", seller.get("name", "Not Found"), "| ID:", transaction["seller_id"])
-            print("Property:", property_record.get("title", "Not Found"), "| ID:", transaction["property_id"])
-            print("Amount:", transaction["amount"])
 
+        if len(data["transactions"]) == 0:
+            print("No Transactions Found!")
+            return
+
+        for t in data["transactions"]:
+            print("\nTransaction ID:", t["transaction_id"])
+            print("Buyer ID:", t["buyer_id"])
+            print("Seller ID:", t["seller_id"])
+            print("Property ID:", t["property_id"])
+            print("Transaction Type:", t["transaction_type"])
+            print("Amount:", t["amount"])
 
 if __name__ == "__main__":
     system = TransactionManagement()
-    print("1. Link Buyer, Seller and Property")
+    print("\n1. Link Buyer, Seller and Property")
     print("2. View Transactions")
-    choice = input("Enter Your Choice: ").strip()
+    choice = input("Enter Your Choice: ")
+
     if choice == "1":
         system.link_records()
     elif choice == "2":
