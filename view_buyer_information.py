@@ -1,10 +1,13 @@
+
 from storage import load_data
 
 
 class BuyerInformation:
+
     def view_buyers(self):
         data = load_data()
-        if not data["buyers"]:
+
+        if len(data["buyers"]) == 0:
             print("No Buyer Records Found.")
             return
 
@@ -20,24 +23,37 @@ class BuyerInformation:
 
     def search_buyer(self):
         data = load_data()
-        buyer_id = input("Enter Buyer ID: ").strip()
+
+        buyer_id = input("Enter Buyer ID: ")
+
         for buyer in data["buyers"]:
             if buyer["buyer_id"] == buyer_id:
                 print("\nBuyer Information")
-                for key, value in buyer.items():
-                    print(key.replace("_", " ").title() + ":", value)
+                print("Buyer ID:", buyer["buyer_id"])
+                print("Name:", buyer["name"])
+                print("Phone:", buyer["phone"])
+                print("Email:", buyer["email"])
+                print("Preferred Location:", buyer["preferred_location"])
+                print("Property Type:", buyer["property_type"])
+                print("Budget:", buyer["budget"])
                 return
+
         print("Buyer Not Found.")
 
 
 if __name__ == "__main__":
     system = BuyerInformation()
+
     print("1. View All Buyers")
     print("2. Search Buyer by ID")
-    choice = input("Enter Your Choice: ").strip()
+
+    choice = input("Enter Your Choice: ")
+
     if choice == "1":
         system.view_buyers()
+
     elif choice == "2":
         system.search_buyer()
+
     else:
         print("Invalid Choice!")
